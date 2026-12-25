@@ -1,0 +1,12 @@
+bin/
+obj/
+*.user
+*.suo
+*.cache
+*.log
+.vs/
+.idea/
+.DS_Store
+*.app/
+*.dmg
+*.zip

@@ -1,0 +1,492 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ProgramovaciTrener.ViewModels"
+        xmlns:models="using:ProgramovaciTrener.Models"
+        x:Class="ProgramovaciTrener.Avalonia.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="codetrainer@local:~$"
+        Icon="avares://ProgramovaciTrener.Avalonia/Assets/code.png"
+        Width="1280" Height="800"
+        MinWidth="1024" MinHeight="680"
+        Background="#060C08">
+
+    <Window.Styles>
+        <Style Selector="Button.term-btn">
+            <Setter Property="Background" Value="#0E1D15"/>
+            <Setter Property="Foreground" Value="#7DF9A8"/>
+            <Setter Property="BorderBrush" Value="#1E4B31"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="CornerRadius" Value="2"/>
+            <Setter Property="FontFamily" Value="Menlo, Monaco, Consolas, monospace"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.term-btn:pointerover">
+            <Setter Property="Background" Value="#163022"/>
+            <Setter Property="BorderBrush" Value="#3AE374"/>
+        </Style>
+        <Style Selector="Button.primary-btn">
+            <Setter Property="Background" Value="#153B24"/>
+            <Setter Property="Foreground" Value="#B9FFD0"/>
+            <Setter Property="BorderBrush" Value="#3AE374"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="14,7"/>
+            <Setter Property="CornerRadius" Value="2"/>
+            <Setter Property="FontFamily" Value="Menlo, Monaco, Consolas, monospace"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.primary-btn:pointerover">
+            <Setter Property="Background" Value="#1E5233"/>
+        </Style>
+        <Style Selector="Button.nav-btn">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#88B598"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="FontFamily" Value="Menlo, Monaco, Consolas, monospace"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.nav-btn:pointerover">
+            <Setter Property="Foreground" Value="#D6FFE3"/>
+        </Style>
+        <Style Selector="ComboBox.term-combo">
+            <Setter Property="Background" Value="#0C1711"/>
+            <Setter Property="Foreground" Value="#C8F7D8"/>
+            <Setter Property="BorderBrush" Value="#1D442D"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="MinHeight" Value="32"/>
+            <Setter Property="CornerRadius" Value="2"/>
+            <Setter Property="FontFamily" Value="Menlo, Monaco, Consolas, monospace"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+    </Window.Styles>
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="14,10,14,10">
+
+        <!-- Horná terminálová lišta s menu -->
+        <Border Grid.Row="0" Background="#0A140F" BorderBrush="#193A27" BorderThickness="1"
+                Padding="10,7" CornerRadius="3">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <Button Grid.Column="0" Classes="term-btn" Content="≡" Padding="10,4" Margin="0,0,12,0"
+                        Click="OnToggleBurgerMenuClick" ToolTip.Tip="Navigácia"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="~/ " Foreground="#4B7A5E" FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="12"/>
+                    <TextBlock Text="{Binding Breadcrumb}" Foreground="#C8F7D8" FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="12"
+                               TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text=" $" Foreground="#4B7A5E" FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="12"/>
+                </StackPanel>
+                <Border Grid.Column="2" Background="#0E2417" BorderBrush="#245B3A" BorderThickness="1"
+                        CornerRadius="2" Padding="10,4" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding StatusText, StringFormat='&gt; {0}'}" Foreground="#5CE68A"
+                               FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="11"
+                               MaxWidth="380" TextTrimming="CharacterEllipsis"/>
+                </Border>
+            </Grid>
+        </Border>
+        <!-- Výsuvné bočné menu -->
+        <Grid Grid.Row="0" Grid.RowSpan="4" x:Name="DrawerOverlay" IsVisible="False" ZIndex="100" Margin="-14,-10,-14,-10">
+            <Border Background="#AA030705" PointerPressed="OnDrawerBackdropPressed"/>
+            <Border x:Name="DrawerPanel" Width="280" HorizontalAlignment="Left" VerticalAlignment="Stretch"
+                    Background="#0A140F" BorderBrush="#2A6E44" BorderThickness="0,0,1,0" Padding="14,16">
+                <Border.RenderTransform>
+                    <TranslateTransform X="-300"/>
+                </Border.RenderTransform>
+                <Border.Transitions>
+                    <Transitions>
+                        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18"/>
+                    </Transitions>
+                </Border.Transitions>
+                <Grid RowDefinitions="Auto,*,Auto">
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10" Margin="0,0,0,16">
+                        <Border Width="32" Height="32" CornerRadius="6" ClipToBounds="True"
+                                Background="#153B24" BorderBrush="#3AE374" BorderThickness="1" Padding="3">
+                            <Image Source="avares://ProgramovaciTrener.Avalonia/Assets/code.png" Stretch="Uniform"/>
+                        </Border>
+                        <StackPanel Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Text="codetrainer@local" Foreground="#5CE68A"
+                                       FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="14" FontWeight="Bold"/>
+                            <TextBlock Text="// navigácia" Foreground="#4E7E62"
+                                       FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="11"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" Spacing="6">
+                        <Button Classes="nav-btn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                Content="&gt; Zadania" Click="OnMenuTasksClick"/>
+                        <Button Classes="nav-btn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                Content="&gt; Riešenia a výsledky" Click="OnMenuSolutionsResultsClick"/>
+                        <Button Classes="nav-btn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                Content="&gt; Nastavenia" Click="OnMenuSettingsClick"/>
+                    </StackPanel>
+
+                    <Border Grid.Row="2" Background="#060D09" BorderBrush="#183826" BorderThickness="1" CornerRadius="2" Padding="10">
+                        <TextBlock Text="{Binding StatusText}" Foreground="#6DA082"
+                                   FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="11" TextWrapping="Wrap"/>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Hlavička úlohy a filtre -->
+        <Border Grid.Row="1" Background="#09120D" BorderBrush="#163322" BorderThickness="1"
+                Padding="16,12" CornerRadius="3" Margin="0,10,0,10"
+                IsVisible="{Binding IsTasksPage}">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding TaskTitle, StringFormat='&gt; {0}'}" Foreground="#B5FFCD"
+                               FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="22" FontWeight="Bold"/>
+                    <TextBlock Text="// vyriešte úlohu a overte riešenie pomocou pripravených testov"
+                               Foreground="#456F56" FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="11" Margin="0,3,0,0"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <ComboBox Classes="term-combo" Width="108" Margin="0,0,8,0"
+                              ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}"/>
+                    <ComboBox Classes="term-combo" Width="124" Margin="0,0,8,0"
+                              ItemsSource="{Binding Topics}" SelectedItem="{Binding SelectedTopic}"/>
+                    <ComboBox Classes="term-combo" Width="118" Margin="0,0,10,0"
+                              ItemsSource="{Binding Difficulties}" SelectedItem="{Binding SelectedDifficulty}"/>
+                    <Button Classes="term-btn" Content="[ nová úloha ]" Command="{Binding LoadTaskCommand}"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Hlavná pracovná plocha -->
+        <Grid Grid.Row="2" IsVisible="{Binding IsTasksPage}" ColumnDefinitions="44*,56*">
+
+            <!-- Ľavý stĺpec: zadanie alebo testy -->
+            <Grid Grid.Column="0" Margin="0,0,10,0">
+
+                <!-- 1. Karta zadania -->
+                <Border Background="#0A140F" BorderBrush="#1A3A28" BorderThickness="1" CornerRadius="3"
+                        IsVisible="{Binding IsTaskCardVisible}">
+                    <Grid RowDefinitions="Auto,*">
+                        <Border Grid.Row="0" Background="#0D1912" BorderBrush="#173323" BorderThickness="0,0,0,1" Padding="14,9">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Grid.Column="0" Text="Zadanie" Foreground="#C8F7D8"
+                                           FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="12" FontWeight="Bold"/>
+                                <TextBlock Grid.Column="1" Text="{Binding TaskIdLabel}" Foreground="#4E7E62"
+                                           FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="11"/>
+                            </Grid>
+                        </Border>
+
+                        <Grid Grid.Row="1" RowDefinitions="Auto,Auto,*,Auto" Margin="16,14,16,14">
+                            <Border Grid.Row="0" HorizontalAlignment="Left" Background="#0F2619" BorderBrush="#1F4D32"
+                                    BorderThickness="1" Padding="8,3" CornerRadius="2" Margin="0,0,0,10">
+                                <TextBlock Foreground="#4CE07F" FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="11">
+                                    <Run Text="{Binding TaskDifficultyLabel}"/>
+                                    <Run Text=" · "/>
+                                    <Run Text="{Binding TaskTopic}"/>
+                                </TextBlock>
+                            </Border>
+
+                            <StackPanel Grid.Row="1" Spacing="8" Margin="0,0,0,14">
+                                <TextBlock Text="{Binding TaskTitle}" Foreground="#D4FFE2"
+                                           FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="18" FontWeight="Bold" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding TaskDescriptionText}" Foreground="#82B093"
+                                           FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="13" TextWrapping="Wrap"/>
+                            </StackPanel>
+
+                            <Border Grid.Row="2" Background="#060D09" BorderBrush="#163021" BorderThickness="1"
+                                    Padding="12" CornerRadius="2" VerticalAlignment="Top">
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="Príklad vstupu" Foreground="#4B8B65"
+                                               FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="11"/>
+                                    <TextBlock Text="{Binding ExampleInput}" Foreground="#D4FFE2"
+                                               FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="12" TextWrapping="Wrap"/>
+                                    <TextBlock Text="Očakávaný výstup" Foreground="#4B8B65"
+                                               FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="11" Margin="0,8,0,0"/>
+                                    <TextBlock Text="{Binding ExampleOutput}" Foreground="#D4FFE2"
+                                               FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="12" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Row="3" Background="#0D1D14" BorderBrush="#1E4B31" BorderThickness="1"
+                                    CornerRadius="2" Padding="10,8" Margin="0,14,0,0"
+                                    IsVisible="{Binding HasResults}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Foreground="#88C9A1"
+                                               FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="12">
+                                        <Run Text="{Binding ResultTitle}"/>
+                                        <Run Text=" — "/>
+                                        <Run Text="{Binding SuccessRateText}"/>
+                                    </TextBlock>
+                                    <Button Grid.Column="1" Classes="term-btn" Content="{Binding ToggleTestsButtonText}"
+                                            Command="{Binding ToggleTestsCommand}"/>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!-- 2. Panel výsledkov testov -->
+                <Border Background="#0A140F" BorderBrush="#1F4D32" BorderThickness="1" CornerRadius="3"
+                        IsVisible="{Binding IsTestsExpanded}">
+                    <Grid RowDefinitions="Auto,*,Auto">
+                        <Border Grid.Row="0" Background="#0D1912" BorderBrush="#173323" BorderThickness="0,0,0,1" Padding="14,9">
+                            <Grid ColumnDefinitions="*,Auto,Auto">
+                                <TextBlock Grid.Column="0" Text="Výsledky testov" Foreground="#C8F7D8"
+                                           FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="12" FontWeight="Bold" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="{Binding TestCountLabel}" Foreground="#5CE68A"
+                                           FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="12" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                <Button Grid.Column="2" Classes="term-btn" Content="[ ← Zadanie ]" Command="{Binding ToggleTestsCommand}"/>
+                            </Grid>
+                        </Border>
+
+                        <ScrollViewer Grid.Row="1" Margin="10,10,10,0"
+                                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <ItemsControl ItemsSource="{Binding TestResults}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="2"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                    <Border Background="#060D09" BorderBrush="{Binding CardBorderColor}" BorderThickness="1"
+                                            CornerRadius="2" Padding="10" Margin="4">
+                                        <StackPanel Spacing="4" x:DataType="models:TestCaseResult">
+                                            <DockPanel>
+                                                <TextBlock Text="{Binding StatusLabel}" Foreground="{Binding StatusColor}" DockPanel.Dock="Right"
+                                                           FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="11" FontWeight="Bold"/>
+                                                <TextBlock Text="{Binding TestCaseId, StringFormat='Test #{0}'}" Foreground="#D4FFE2"
+                                                           FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="11" FontWeight="Bold"/>
+                                            </DockPanel>
+                                            <TextBlock Text="{Binding InputData, StringFormat='Vstup: {0}'}" Foreground="#6B9B7E"
+                                                       FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding ExpectedOutput, StringFormat='Očakávané: {0}'}" Foreground="#6B9B7E"
+                                                       FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding ActualOutput, StringFormat='Výstup: {0}'}" Foreground="#9CD5B0"
+                                                       FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding ErrorMessage}" Foreground="#FF7B7B"
+                                                       FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="10"
+                                                       TextWrapping="Wrap" IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                                        </StackPanel>
+                                    </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+
+                        <!-- Ukazovateľ úspešnosti -->
+                        <Border Grid.Row="2" Background="#07110C" BorderBrush="#1A3A28" BorderThickness="1"
+                                CornerRadius="2" Padding="12,10" Margin="14,10,14,14">
+                            <Grid RowDefinitions="Auto,Auto">
+                                <Grid Grid.Row="0" ColumnDefinitions="Auto,*">
+                                    <Border Grid.Column="0" Background="#0F2C1B" BorderBrush="#2A6E44"
+                                            BorderThickness="1" CornerRadius="2" Padding="10,5" Margin="0,0,12,0">
+                                        <TextBlock Text="{Binding SuccessRateText}" Foreground="#6CFF9E"
+                                                   FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="14" FontWeight="Bold"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding ResultTitle}" Foreground="#D4FFE2"
+                                                   FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="13" FontWeight="Bold"/>
+                                        <TextBlock Text="{Binding TestCountLabel, StringFormat='{}{0} testov úspešných'}" Foreground="#6DA082"
+                                                   FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="11"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Canvas Grid.Row="1" x:Name="ProgressTrack" Height="8" Background="#102419"
+                                        HorizontalAlignment="Stretch" Margin="0,10,0,0">
+                                    <Border x:Name="ProgressFill" Height="8" Background="#3AE374" CornerRadius="2"/>
+                                </Canvas>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- Pravý stĺpec: editor kódu -->
+            <Border Grid.Column="1" Background="#0A140F" BorderBrush="#1A3A28" BorderThickness="1" CornerRadius="3">
+                <Grid RowDefinitions="Auto,*,Auto">
+                    <Border Grid.Row="0" Background="#0D1912" BorderBrush="#173323" BorderThickness="0,0,0,1" Padding="14,9">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Text="{Binding EditorHeaderFileText}" Foreground="#82C49A"
+                                       FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="12"/>
+                            <TextBlock Grid.Column="1" Text="{Binding EditorStatusRightText}" Foreground="#4E7E62"
+                                       FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="11"/>
+                        </Grid>
+                    </Border>
+
+                    <TextBox Grid.Row="1" Text="{Binding UserCode}" AcceptsReturn="True" AcceptsTab="True"
+                             Background="#060D09" Foreground="#D4FFE2" BorderThickness="0"
+                             FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="13" Padding="14"/>
+
+                    <Border Grid.Row="2" Background="#0D1912" BorderBrush="#173323" BorderThickness="0,1,0,0" Padding="14,9">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Text="-- INSERT --  Kód pripravený na overenie" Foreground="#4E7E62"
+                                       FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="11" VerticalAlignment="Center"/>
+                            <Button Grid.Column="1" Classes="primary-btn" Content="[ ▶ overiť riešenie ]" Command="{Binding VerifyCommand}"/>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Riešenia a výsledky -->
+        <Border Grid.Row="2" IsVisible="{Binding IsSolutionsPage}" Background="#0A140F"
+                BorderBrush="#1A3A28" BorderThickness="1" CornerRadius="3">
+            <Grid RowDefinitions="Auto,Auto,*">
+                <Border Grid.Row="0" Background="#0D1912" BorderBrush="#173323" BorderThickness="0,0,0,1" Padding="14,10">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Riešenia a výsledky" Foreground="#D4FFE2"
+                                       FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="14" FontWeight="Bold"/>
+                            <TextBlock Text="// história odovzdaných kódov a štatistika overení" Foreground="#4E7E62"
+                                       FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="11"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Classes="term-btn" Content="[ obnoviť ]" Command="{Binding RefreshHistoryCommand}"/>
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Row="1" ColumnDefinitions="*,*,*" Margin="14,12,14,8">
+                    <Border Grid.Column="0" Background="#060D09" BorderBrush="#183826" BorderThickness="1" CornerRadius="2" Padding="12,8" Margin="0,0,8,0">
+                        <StackPanel>
+                            <TextBlock Text="Celkom overení" Foreground="#4E7E62" FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="11"/>
+                            <TextBlock Text="{Binding TotalSolutionsCount}" Foreground="#A8FFBF" FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="20" FontWeight="Bold"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="1" Background="#060D09" BorderBrush="#183826" BorderThickness="1" CornerRadius="2" Padding="12,8" Margin="4,0,4,0">
+                        <StackPanel>
+                            <TextBlock Text="Úspešné (100%)" Foreground="#4E7E62" FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="11"/>
+                            <TextBlock Text="{Binding TotalPassedCount}" Foreground="#6CFF9E" FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="20" FontWeight="Bold"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="2" Background="#060D09" BorderBrush="#183826" BorderThickness="1" CornerRadius="2" Padding="12,8" Margin="8,0,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Priemerná úspešnosť" Foreground="#4E7E62" FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="11"/>
+                            <TextBlock Text="{Binding AverageSuccessRateText}" Foreground="#6CFF9E" FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="20" FontWeight="Bold"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <ScrollViewer Grid.Row="2" Margin="14,4,14,14" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Zatiaľ nie sú uložené žiadne riešenia." Foreground="#6DA082"
+                                   FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="12"
+                                   IsVisible="{Binding !HasSolutions}"/>
+                        <ItemsControl ItemsSource="{Binding Solutions}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="#060D09" BorderBrush="#183826" BorderThickness="1"
+                                            CornerRadius="2" Padding="14,10" Margin="0,0,0,8">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center" Margin="0,0,12,0">
+                                                <TextBlock Text="{Binding TaskTitle, FallbackValue='Úloha'}" Foreground="#D4FFE2"
+                                                           FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="13" FontWeight="Bold"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding ResultSummary, FallbackValue='Testy: —'}" Foreground="#6CFF9E"
+                                                           FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="11"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Button Classes="term-btn" Content="[ náhľad ]" Click="OnInspectSolutionClick"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+
+        <!-- Nastavenia -->
+        <Border Grid.Row="2" IsVisible="{Binding IsSettingsPage}" Background="#0A140F"
+                BorderBrush="#1A3A28" BorderThickness="1" CornerRadius="3">
+            <Grid RowDefinitions="Auto,*">
+                <Border Grid.Row="0" Background="#0D1912" BorderBrush="#173323" BorderThickness="0,0,0,1" Padding="14,10">
+                    <StackPanel>
+                        <TextBlock Text="Konfigurácia pripojenia" Foreground="#D4FFE2"
+                                   FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="14" FontWeight="Bold"/>
+                        <TextBlock Text="// lokálny režim bez autorizácie a manuálna správa PostgreSQL" Foreground="#4E7E62"
+                                   FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="11"/>
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Grid.Row="1" Margin="16" Spacing="10">
+                    <Border Background="#060D09" BorderBrush="#183826" BorderThickness="1" CornerRadius="2" Padding="14,10">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Connection String (PROGTREENER_DB)" Foreground="#4E7E62"
+                                       FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="11"/>
+                            <TextBlock Text="{Binding ConnectionStringDisplay}" Foreground="#A8FFBF"
+                                       FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="12" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Background="#060D09" BorderBrush="#183826" BorderThickness="1" CornerRadius="2" Padding="14,10">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Prostredie a verzia" Foreground="#4E7E62"
+                                       FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="11"/>
+                            <TextBlock Text="{Binding PlatformInfo}" Foreground="#88C9A1"
+                                       FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="12"/>
+                            <TextBlock Text="{Binding AppVersion, StringFormat='Verzia aplikácie: {0}'}" Foreground="#6DA082"
+                                       FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="12"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Stavový riadok -->
+        <TextBlock Grid.Row="3" Text="Výsledok sa automaticky uloží do databázy." Foreground="#3D6B50"
+                   FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="11" Margin="2,8,0,0"/>
+
+        <!-- Modálne okno: zadanie a riešenie -->
+        <Grid Grid.Row="0" Grid.RowSpan="4" x:Name="SolutionModalOverlay" IsVisible="False" ZIndex="200" Margin="-14,-10,-14,-10">
+            <Border Background="#C0030705" PointerPressed="OnModalBackdropPressed"/>
+            <Border Width="820" MaxWidth="980" Height="620" MaxHeight="820"
+                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                    Background="#0A140F" BorderBrush="#3AE374" BorderThickness="1" CornerRadius="4">
+                <Grid RowDefinitions="Auto,*,Auto">
+                    <Border Grid.Row="0" Background="#0D1912" BorderBrush="#1A3A28" BorderThickness="0,0,0,1" Padding="16,12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Grid.Column="0">
+                                <TextBlock x:Name="ModalTitle" Foreground="#D4FFE2"
+                                           FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="15" FontWeight="Bold"/>
+                                <TextBlock x:Name="ModalSummary" Foreground="#6CFF9E"
+                                           FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="12" Margin="0,2,0,0"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" Classes="term-btn" Content="[ × ]" Click="OnCloseModalClick"/>
+                        </Grid>
+                    </Border>
+
+                    <ScrollViewer Grid.Row="1" Padding="16,16,16,24"
+                                  VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+                        <StackPanel Spacing="12">
+                            <Border Background="#060D09" BorderBrush="#183826" BorderThickness="1" CornerRadius="2" Padding="12">
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="// zadanie" Foreground="#4E7E62"
+                                               FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="11"/>
+                                    <TextBlock x:Name="ModalTaskDescription" Foreground="#C8F7D8"
+                                               FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="12" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="#060D09" BorderBrush="#183826" BorderThickness="1" CornerRadius="2" Padding="12">
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="// moje riešenie" Foreground="#4E7E62"
+                                               FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="11"/>
+                                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Padding="0,0,0,6">
+                                        <TextBlock x:Name="ModalCodeText" Foreground="#8BFFB2"
+                                                   FontFamily="Menlo, Monaco, Consolas, monospace" FontSize="12"
+                                                   TextWrapping="NoWrap"/>
+                                    </ScrollViewer>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <Border Grid.Row="2" Background="#0D1912" BorderBrush="#1A3A28" BorderThickness="0,1,0,0" Padding="16,10">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Classes="term-btn" Content="[ zavrieť ]" Click="OnCloseModalClick" Margin="0,0,8,0"/>
+                            <Button Classes="primary-btn" Content="[ do editora ]" Click="OnModalLoadToEditorClick"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

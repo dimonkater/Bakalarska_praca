@@ -1,0 +1,92 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="ProgramovaciTrener.Avalonia.App"
+             RequestedThemeVariant="Dark">
+
+    <!-- Farby rozbaľovacieho zoznamu (ComboBox) v štýle terminálu -->
+    <Application.Resources>
+        <SolidColorBrush x:Key="ComboBoxDropDownBackground">#080d08</SolidColorBrush>
+        <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush">#235a2b</SolidColorBrush>
+        <SolidColorBrush x:Key="ComboBoxItemBackgroundPointerOver">#0f2a14</SolidColorBrush>
+        <SolidColorBrush x:Key="ComboBoxItemBackgroundSelected">#0f2a14</SolidColorBrush>
+        <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPointerOver">#143a1c</SolidColorBrush>
+        <SolidColorBrush x:Key="ComboBoxItemForegroundPointerOver">#c8ffd4</SolidColorBrush>
+        <SolidColorBrush x:Key="ComboBoxItemForegroundSelected">#33ff66</SolidColorBrush>
+        <SolidColorBrush x:Key="ComboBoxItemForegroundSelectedPointerOver">#33ff66</SolidColorBrush>
+    </Application.Resources>
+
+    <Application.Styles>
+        <FluentTheme />
+
+        <!-- ===== ComboBox ===== -->
+        <Style Selector="ComboBox">
+            <Setter Property="Background" Value="#0b130b" />
+            <Setter Property="Foreground" Value="#9be8ac" />
+            <Setter Property="BorderBrush" Value="#235a2b" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="Padding" Value="10,8" />
+            <Setter Property="FontSize" Value="11" />
+        </Style>
+        <Style Selector="ComboBox:pointerover /template/ Border#Background">
+            <Setter Property="Background" Value="#0f1a0f" />
+            <Setter Property="BorderBrush" Value="#33ff66" />
+        </Style>
+        <Style Selector="ComboBoxItem">
+            <Setter Property="CornerRadius" Value="0" />
+        </Style>
+
+        <!-- ===== Tlačidlá: ploché, hranaté, zelený okraj pri hoveri ===== -->
+        <Style Selector="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="CornerRadius" Value="0" />
+        </Style>
+        <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#0f2a14" />
+            <Setter Property="BorderBrush" Value="#33ff66" />
+            <Setter Property="Foreground" Value="#c8ffd4" />
+        </Style>
+        <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#143a1c" />
+            <Setter Property="Foreground" Value="#c8ffd4" />
+        </Style>
+
+        <!-- Hlavné tlačidlo: inverzný zelený blok (ako zvýraznený text v termináli) -->
+        <Style Selector="Button.primary">
+            <Setter Property="Background" Value="#33ff66" />
+            <Setter Property="Foreground" Value="#050805" />
+        </Style>
+        <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#6bff8e" />
+            <Setter Property="BorderBrush" Value="#6bff8e" />
+            <Setter Property="Foreground" Value="#050805" />
+        </Style>
+        <Style Selector="Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#1fcf4a" />
+            <Setter Property="Foreground" Value="#050805" />
+        </Style>
+
+        <!-- ===== TextBox ===== -->
+        <Style Selector="TextBox">
+            <Setter Property="SelectionBrush" Value="#1f6b30" />
+            <Setter Property="SelectionForegroundBrush" Value="#c8ffd4" />
+            <Setter Property="CaretBrush" Value="#33ff66" />
+            <Setter Property="CornerRadius" Value="0" />
+        </Style>
+
+        <!-- Editor kódu: bez Fluent pozadia pri hoveri / fokuse -->
+        <Style Selector="TextBox.code:pointerover /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+        <Style Selector="TextBox.code:focus /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+
+        <Style Selector="ScrollViewer">
+            <Setter Property="AllowAutoHide" Value="True" />
+        </Style>
+    </Application.Styles>
+
+</Application>
