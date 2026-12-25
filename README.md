@@ -1,88 +1,91 @@
 # Programovací trenažér (CodeTrainer)
 
-Desktopová aplikácia na precvičovanie programovania a automatické overovanie riešení v jazykoch **C#**, **C**, **C++** a **Python**. Projekt je vytvorený ako súčasť bakalárskej práce v prostredí **.NET 8** a **Avalonia UI** s ukladaním úloh, riešení a výsledkov do **PostgreSQL** cez **Entity Framework Core**.
+**Programovací trenažér** je desktopová aplikácia vytvorená ako súčasť bakalárskej práce. Slúži na interaktívne precvičovanie programovania a automatické vyhodnocovanie riešení v jazykoch **C#**, **C**, **C++** a **Python** v minimalistickom tmavom rozhraní inšpirovanom terminálom.
 
-## Hlavné funkcie
+Aplikácia spája výber úloh podľa jazyka, témy a obtiažnosti, vstavaný editor kódu, lokálnu kompiláciu a spúšťanie programov nad pripravenými testovacími prípadmi a ukladanie kompletnej histórie riešení do databázy **PostgreSQL**.
 
-- **Katalóg úloh a filtre:** výber programovacieho jazyka (`C#`, `C`, `C++`, `Python`), témy (`Všetky`, `Polia`, `Reťazce`, `Cykly`) a obtiažnosti (`Ľahká`, `Stredná`, `Ťažká`).
-- **Terminálový editor kódu:** predvyplnené šablóny zadaní, podpora tabulátorov a priame odoslanie na overenie.
-- **Lokálne spúšťanie a testy:** kompilácia alebo interpretácia kódu v samostatnom procese s presmerovaním `stdin`/`stdout`, časovým limitom 5 s a zobrazením výsledkov (`PREŠLO` / `NEPREŠLO`) vrátane skrytých testov.
-- **História a štatistiky:** ukladanie odovzdaných riešení a výsledkov do PostgreSQL, prehľad úspešnosti, modálne okno náhľadu a načítanie staršieho riešenia späť do editora.
-- **Kontrola nástrojov:** automatické overenie dostupnosti kompilátorov/interpretov v systéme (s možnosťou inštalácie cez `brew`, `apt` alebo `winget`).
+---
 
-## Technológie
+## Ako aplikácia funguje
+
+1. **Výber úlohy**
+   Používateľ si zvolí programovací jazyk (`C#`, `C`, `C++`, `Python`), tému (`Polia`, `Reťazce`, `Cykly` alebo `Všetky`) a obtiažnosť (`Ľahká`, `Stredná`, `Ťažká`). Aplikácia načíta zodpovedajúce zadanie z databázy vrátane príkladu vstupu, očakávaného výstupu a predvyplneného štartovacieho kódu.
+
+2. **Písanie riešenia**
+   V pravej časti okna sa nachádza editor kódu s podporou tabulátorov a zobrazením aktívneho súboru a jazyka (napr. `Program.cs`, `solution.c`, `solution.cpp`, `solution.py`).
+
+3. **Kompilácia, spustenie a vyhodnotenie**
+   Po stlačení tlačidla **„overiť riešenie“** sa spustí lokálny proces:
+   - pre **C#** sa vytvorí dočasný projekt a spustí `dotnet build` + beh skompilovaného `.dll`,
+   - pre **C** a **C++** sa kód skompiluje cez `gcc` / `g++`,
+   - pre **Python** sa skript spustí cez `python3` / `python`.
+   
+   Každý testovací prípad sa vykonáva izolovane s presmerovaním `stdin`/`stdout` a ochranou proti zacykleniu (časový limit **5 sekúnd**). Skutočný výstup sa normalizuje (konce riadkov a koncové biele znaky) a porovná s očakávaným výstupom.
+
+4. **Zobrazenie výsledkov**
+   Po overení sa zobrazí panel s kartami jednotlivých testov (`PREŠLO` / `NEPREŠLO`), detailmi vstupu a výstupu (pri skrytých testoch sú dáta zamaskované) a ukazovateľom celkovej úspešnosti v percentách.
+
+5. **História a štatistiky**
+   Každé odovzdané riešenie sa automaticky uloží do databázy spolu s výsledkom overenia. V sekcii **Riešenia a výsledky** si používateľ môže pozrieť celkový počet overení, počet 100 % úspešných riešení, priemernú úspešnosť, otvoriť detail riešenia v modálnom okne a prípadne ho načítať späť do editora.
+
+---
+
+## Architektúra projektu
+
+Riešenie je rozdelené do dvoch projektov podľa oddelenia aplikačnej logiky od používateľského rozhrania (MVVM):
+
+### `ProgramovaciTrener.Core`
+Obsahuje biznis logiku, prístup k dátam a viewmodely:
+- **Dátová vrstva (`Data/`):**
+  - `AppDbContext` — konfigurácia tabuliek `Tasks`, `TestCases`, `Solutions` a `Results` v Entity Framework Core pre PostgreSQL.
+  - `DbSeeder` — automatické naplnenie databázy ukážkovými úlohami pre všetky štyri podporované jazyky pri prvom spustení.
+  - `AppConfig` — čítanie pripojovacieho reťazca z premennej prostredia `PROGTREENER_DB`.
+- **Doménové modely (`Models/`):**
+  - `ProgrammingTask` — definícia úlohy (názov, popis, téma, obtiažnosť, jazyk, štartovací kód).
+  - `TestCase` — vstupné a očakávané dáta vrátane príznaku `IsHidden` pre skryté testy.
+  - `Solution` — uložený zdrojový kód používateľa a väzba na úlohu a výsledok.
+  - `VerificationResult` a `TestCaseResult` — súhrnné aj detailné výsledky testovania (úspešnosť, chyby kompilácie, štítky stavu `PREŠLO` / `NEPREŠLO`).
+- **Služby (`Services/`):**
+  - `CodeExecutionService` — vytváranie dočasného pracovného priečinka, kompilácia/spustenie a zachytenie `stdout`/`stderr` s časovým limitom.
+  - `OutputComparisonService` — normalizácia a porovnávanie výstupov.
+  - `EvaluationService` — orchestrácia celého procesu overenia (uloženie riešenia → spustenie testov → uloženie výsledkov).
+  - `TaskRepository` — práca s úlohami, riešeniami a históriou v PostgreSQL.
+  - `ToolchainService` — kontrola dostupnosti kompilátorov/interpretov v systéme (s podporou automatickej inštalácie cez `brew`, `apt` alebo `winget`).
+- **ViewModely (`ViewModels/`):**
+  - `MainViewModel` a `RelayCommand` — stav aplikácie, navigácia medzi sekciami, filtrovanie úloh a spracovanie príkazov z UI.
+
+### `ProgramovaciTrener.Avalonia`
+Multiplatformné desktopové rozhranie postavené na **Avalonia UI 11**:
+- Terminálový vizuálny štýl (tmavé pozadie, zelené akcenty, monospace písmo).
+- Výsuvné bočné menu (*Drawer*) na prepínanie medzi sekciami **Zadania**, **Riešenia a výsledky** a **Nastavenia**.
+- Prepínateľný panel medzi kartou zadania a kartami výsledkov testov.
+- Modálne okno pre náhľad zadania a odovzdaného kódu z histórie s možnosťou načítania späť do editora.
+- Vlastná ikona aplikácie pre macOS (`AppIcon.icns`) a logo (`code.png`).
+
+---
+
+## Použité technológie
 
 - **.NET 8** (`net8.0`)
-- **Avalonia UI 11.1.3** (desktopové rozhranie v tmavej terminálovej téme)
+- **Avalonia UI 11.1.3**
 - **Entity Framework Core 8.0.4** + **Npgsql.EntityFrameworkCore.PostgreSQL**
-- **PostgreSQL** (automatické vytvorenie schémy a naplnenie ukážkových úloh cez `DbSeeder`)
+- **PostgreSQL**
 
-## Štruktúra repozitára
+---
 
-```text
-├── ProgramovaciTrener.sln
-├── ProgramovaciTrener.Core/
-│   ├── Data/           # AppDbContext, AppConfig, DbSeeder
-│   ├── Models/         # ProgrammingTask, TestCase, Solution, VerificationResult
-│   ├── Services/       # CodeExecutionService, EvaluationService, OutputComparisonService, TaskRepository, ToolchainService
-│   └── ViewModels/     # MainViewModel, RelayCommand
-└── ProgramovaciTrener.Avalonia/
-    ├── Assets/         # code.png, AppIcon.icns
-    ├── MainWindow.axaml
-    ├── MainWindow.axaml.cs
-    ├── App.axaml
-    └── Program.cs
-```
+## Spustenie projektu
 
-## Požiadavky
+### Požiadavky
+- Bežiaci server **PostgreSQL**
+- Nainštalované nástroje podľa zvoleného jazyka úloh: `dotnet` (C#), `gcc` / `g++` (C / C++), `python3` (Python)
 
-- **PostgreSQL** (lokálne alebo vzdialene)
-- Pre spúšťanie riešení používateľa podľa zvoleného jazyka:
-  - **C#:** .NET 8 SDK (`dotnet`)
-  - **C / C++:** `gcc` / `g++`
-  - **Python:** `python3` (prípadne `python`)
-
-## Konfigurácia databázy
-
-Pripojenie sa číta z premennej prostredia `PROGTREENER_DB`. Ak nie je nastavená, použije sa predvolený reťazec v `AppConfig` (`Host=127.0.0.1;Port=5432;Database=programovaci_trener;Username=postgres;...`).
-
-Príklad nastavenia vlastného pripojenia:
-
+### Nastavenie databázy a spustenie
 ```bash
-export PROGTREENER_DB="Host=127.0.0.1;Port=5432;Database=programovaci_trener;Username=postgres;Password=vas_heslo"
-```
+export PROGTREENER_DB="Host=127.0.0.1;Port=5432;Database=programovaci_trener;Username=postgres;Password=vase_heslo"
 
-## Spustenie zo zdrojového kódu
-
-```bash
 dotnet restore ProgramovaciTrener.sln
 dotnet build ProgramovaciTrener.sln -c Release
 dotnet run --project ProgramovaciTrener.Avalonia -c Release
 ```
 
-## Publikácia a distribúcia
-
-### macOS Intel (`osx-x64`)
-
-```bash
-dotnet publish ProgramovaciTrener.Avalonia/ProgramovaciTrener.Avalonia.csproj \
-  -c Release -r osx-x64 --self-contained true \
-  -p:PublishSingleFile=false \
-  -o ./publish/osx-x64
-```
-
-### Windows (`win-x64`)
-
-```bash
-dotnet publish ProgramovaciTrener.Avalonia/ProgramovaciTrener.Avalonia.csproj \
-  -c Release -r win-x64 --self-contained true \
-  -p:PublishSingleFile=true \
-  -p:IncludeNativeLibrariesForSelfExtract=true \
-  -o ./publish/win-x64
-```
-
-Hotové balíky (`.dmg`, `.zip`) je vhodné prikladať do sekcie **Releases** v repozitári.
-
-## Bezpečnostná poznámka
-
-Pred zverejnením repozitára odporúčame nahradiť predvolený lokálny reťazec pripojenia v `ProgramovaciTrener.Core/Data/AppDbContext.cs` tak, aby sa heslo nikdy neukladalo do histórie Gitu.
+Hotové spustiteľné verzie pre **macOS (Intel)** a **Windows (x64)** je možné distribuovať cez sekciu **Releases** na GitHube.
